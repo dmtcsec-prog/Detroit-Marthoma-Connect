@@ -20,55 +20,31 @@ const IMAGE_SIZE = (width - 48) / 2;
 const GALLERY_ITEMS = [
   {
     id: "1",
-    title: "Sunday Worship",
+    title: "Choir Ministry",
     category: "Worship",
-    source: require("@/assets/images/gallery-1.png"),
+    source: require("@/assets/images/choir.jpeg"),
   },
   {
     id: "2",
-    title: "Choir Ministry",
-    category: "Worship",
-    source: require("@/assets/images/gallery-2.png"),
-  },
-  {
-    id: "3",
-    title: "Sunday School",
-    category: "Children",
-    source: require("@/assets/images/gallery-3.png"),
-  },
-  {
-    id: "4",
     title: "Church Fellowship",
     category: "Community",
     source: require("@/assets/images/fellowship.jpeg"),
   },
   {
-    id: "5",
-    title: "The Altar",
-    category: "Church",
-    source: require("@/assets/images/gallery-5.png"),
-  },
-  {
-    id: "6",
-    title: "Youth Fellowship",
-    category: "Youth",
-    source: require("@/assets/images/gallery-6.png"),
-  },
-  {
-    id: "7",
+    id: "3",
     title: "Our Church",
     category: "Church",
     source: require("@/assets/images/exterior.jpeg"),
   },
   {
-    id: "8",
+    id: "4",
     title: "Sanctuary",
     category: "Church",
     source: require("@/assets/images/interior.jpeg"),
   },
 ];
 
-const CATEGORIES = ["All", "Worship", "Children", "Youth", "Community", "Church"];
+const CATEGORIES = ["All", "Worship", "Community", "Church"];
 
 type GalleryItem = (typeof GALLERY_ITEMS)[number];
 
