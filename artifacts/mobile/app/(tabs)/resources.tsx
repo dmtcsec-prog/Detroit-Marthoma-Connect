@@ -14,8 +14,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
 import { useColors } from "@/hooks/useColors";
 
-// Replace this URL with the church's actual Zeffy donation page link
-const ZEFFY_URL = "https://www.zeffy.com/fundraising/detroit-mar-thoma-church";
+const ZEFFY_URL = "https://www.zeffy.com/en-US/donation-form/ff906594-fb85-4b18-8bcd-9c173483ea6b";
 const LIVESTREAM_URL = "https://www.youtube.com/@detroitmarthoma";
 
 const LITURGICAL_RESOURCES = [
