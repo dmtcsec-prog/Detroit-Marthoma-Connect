@@ -109,19 +109,19 @@ export default function HomeScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.quickBtn, { backgroundColor: "rgba(255,255,255,0.2)" }]}
-              onPress={() => router.push("/(tabs)/devotionals")}
+              onPress={() => router.push("/(tabs)/resources")}
               activeOpacity={0.8}
             >
-              <Ionicons name="book-outline" size={18} color="#fff" />
-              <Text style={styles.quickBtnText}>Devotionals</Text>
+              <Ionicons name="heart-outline" size={18} color="#fff" />
+              <Text style={styles.quickBtnText}>Give</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.quickBtn, { backgroundColor: "rgba(255,255,255,0.2)" }]}
-              onPress={() => router.push("/(tabs)/connect")}
+              onPress={() => router.push("/(tabs)/gallery")}
               activeOpacity={0.8}
             >
-              <Ionicons name="people-outline" size={18} color="#fff" />
-              <Text style={styles.quickBtnText}>Connect</Text>
+              <Ionicons name="images-outline" size={18} color="#fff" />
+              <Text style={styles.quickBtnText}>Gallery</Text>
             </TouchableOpacity>
           </View>
         </View>

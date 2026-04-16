@@ -12,6 +12,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { useColors } from "@/hooks/useColors";
 
 const ORGANIZATIONS = [
@@ -19,7 +21,7 @@ const ORGANIZATIONS = [
     id: "1",
     name: "Sunday School",
     description:
-      "Nurturing the faith of our children and youth through Biblical education and Christ-centered activities.",
+      "Nurturing the faith of our children and youth through Biblical education.",
     icon: "school-outline" as const,
     age: "Ages 4–18",
   },
@@ -27,7 +29,7 @@ const ORGANIZATIONS = [
     id: "2",
     name: "MMVS Youth",
     description:
-      "Mar Thoma Yuvajana Sakhyam — vibrant fellowship for young adults building faith and community.",
+      "Mar Thoma Yuvajana Sakhyam — vibrant fellowship for young adults.",
     icon: "people-outline" as const,
     age: "Ages 18–35",
   },
@@ -35,7 +37,7 @@ const ORGANIZATIONS = [
     id: "3",
     name: "Martha Mariam Samajam",
     description:
-      "Women's fellowship rooted in prayer, service, and Biblical sisterhood, meeting monthly for worship and outreach.",
+      "Women's fellowship rooted in prayer, service, and Biblical sisterhood.",
     icon: "heart-outline" as const,
     age: "Women",
   },
@@ -43,7 +45,7 @@ const ORGANIZATIONS = [
     id: "4",
     name: "Choir & Worship",
     description:
-      "Leading the congregation in praise and worship through traditional hymns and contemporary music.",
+      "Leading the congregation in praise through hymns and contemporary music.",
     icon: "musical-notes-outline" as const,
     age: "All Ages",
   },
@@ -51,7 +53,7 @@ const ORGANIZATIONS = [
     id: "5",
     name: "Sevika Sanghom",
     description:
-      "Serving the community through charitable works, outreach programs, and social services.",
+      "Serving the community through charitable works and outreach programs.",
     icon: "hand-left-outline" as const,
     age: "Adults",
   },
@@ -62,35 +64,55 @@ const CONTACT_INFO = [
     icon: "globe-outline" as const,
     label: "Website",
     value: "detroitmarthoma.org",
-    onPress: () => Linking.openURL("https://detroitmarthoma.org/main/"),
+    onPress: () => WebBrowser.openBrowserAsync("https://detroitmarthoma.org/main/"),
   },
   {
     icon: "mail-outline" as const,
     label: "Email",
     value: "info@detroitmarthoma.org",
-    onPress: () =>
-      Linking.openURL("mailto:info@detroitmarthoma.org"),
+    onPress: () => Linking.openURL("mailto:info@detroitmarthoma.org"),
   },
   {
     icon: "logo-facebook" as const,
     label: "Facebook",
     value: "Detroit Mar Thoma Church",
-    onPress: () =>
-      Linking.openURL("https://www.facebook.com/detroitmarthoma"),
+    onPress: () => WebBrowser.openBrowserAsync("https://www.facebook.com/detroitmarthoma"),
   },
   {
     icon: "logo-youtube" as const,
     label: "YouTube",
     value: "DetroitMarthoma",
-    onPress: () =>
-      Linking.openURL("https://www.youtube.com/@detroitmarthoma"),
+    onPress: () => WebBrowser.openBrowserAsync("https://www.youtube.com/@detroitmarthoma"),
+  },
+];
+
+const QUICK_LINKS = [
+  {
+    icon: "book-outline" as const,
+    label: "Devotionals",
+    route: "/(tabs)/devotionals" as const,
+  },
+  {
+    icon: "calendar-outline" as const,
+    label: "Events",
+    route: "/(tabs)/events" as const,
+  },
+  {
+    icon: "folder-open-outline" as const,
+    label: "Resources",
+    route: "/(tabs)/resources" as const,
+  },
+  {
+    icon: "images-outline" as const,
+    label: "Gallery",
+    route: "/(tabs)/gallery" as const,
   },
 ];
 
 export default function ConnectScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-
+  const router = useRouter();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
   return (
@@ -106,13 +128,6 @@ export default function ConnectScreen() {
       ]}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={[styles.pageTitle, { color: colors.foreground }]}>
-        Connect & Serve
-      </Text>
-      <Text style={[styles.pageSubtitle, { color: colors.mutedForeground }]}>
-        Find your place in our community
-      </Text>
-
       {/* About Banner */}
       <View
         style={[
@@ -134,17 +149,39 @@ export default function ConnectScreen() {
         />
         <Text style={styles.bannerTitle}>Detroit Mar Thoma Church</Text>
         <Text style={styles.bannerText}>
-          Part of the Mar Thoma Syrian Church of Malabar, a vibrant community
-          of faith in the Detroit metropolitan area. We are dedicated to
-          worship, fellowship, and service in Christ's name.
+          Part of the Mar Thoma Syrian Church of Malabar — a vibrant community
+          of faith in the Detroit metropolitan area, dedicated to worship,
+          fellowship, and service in Christ's name.
         </Text>
+      </View>
+
+      {/* Quick Links */}
+      <View style={styles.quickGrid}>
+        {QUICK_LINKS.map((link) => (
+          <TouchableOpacity
+            key={link.label}
+            onPress={() => router.push(link.route)}
+            activeOpacity={0.8}
+            style={[
+              styles.quickCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+                borderRadius: colors.radius,
+              },
+            ]}
+          >
+            <Ionicons name={link.icon} size={22} color={colors.primary} />
+            <Text style={[styles.quickLabel, { color: colors.foreground }]}>
+              {link.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       {/* Organizations */}
       <View>
-        <Text
-          style={[styles.sectionTitle, { color: colors.foreground }]}
-        >
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
           Ministries & Organizations
         </Text>
         <View style={styles.orgList}>
@@ -181,9 +218,7 @@ export default function ConnectScreen() {
                       { backgroundColor: colors.accent + "20" },
                     ]}
                   >
-                    <Text
-                      style={[styles.ageText, { color: colors.accent }]}
-                    >
+                    <Text style={[styles.ageText, { color: colors.accent }]}>
                       {org.age}
                     </Text>
                   </View>
@@ -201,9 +236,7 @@ export default function ConnectScreen() {
 
       {/* Location */}
       <View>
-        <Text
-          style={[styles.sectionTitle, { color: colors.foreground }]}
-        >
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
           Find Us
         </Text>
         <View
@@ -229,9 +262,7 @@ export default function ConnectScreen() {
               </Text>
             </View>
           </View>
-
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
           <View style={styles.locationRow}>
             <Ionicons name="time" size={20} color={colors.primary} />
             <View style={{ flex: 1 }}>
@@ -245,7 +276,6 @@ export default function ConnectScreen() {
               </Text>
             </View>
           </View>
-
           <TouchableOpacity
             onPress={() =>
               Linking.openURL(
@@ -255,15 +285,16 @@ export default function ConnectScreen() {
             activeOpacity={0.8}
             style={[
               styles.directionsBtn,
-              { backgroundColor: colors.primary, borderRadius: colors.radius - 4 },
+              {
+                backgroundColor: colors.primary,
+                borderRadius: colors.radius - 4,
+              },
             ]}
           >
-            <Ionicons
-              name="navigate-outline"
-              size={16}
-              color={colors.primaryForeground}
-            />
-            <Text style={[styles.directionsBtnText, { color: colors.primaryForeground }]}>
+            <Ionicons name="navigate-outline" size={16} color={colors.primaryForeground} />
+            <Text
+              style={[styles.directionsBtnText, { color: colors.primaryForeground }]}
+            >
               Get Directions
             </Text>
           </TouchableOpacity>
@@ -272,9 +303,7 @@ export default function ConnectScreen() {
 
       {/* Contact & Social */}
       <View>
-        <Text
-          style={[styles.sectionTitle, { color: colors.foreground }]}
-        >
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
           Stay Connected
         </Text>
         <View
@@ -290,9 +319,7 @@ export default function ConnectScreen() {
           {CONTACT_INFO.map((item, index) => (
             <View key={item.icon}>
               {index > 0 && (
-                <View
-                  style={[styles.divider, { backgroundColor: colors.border }]}
-                />
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
               )}
               <TouchableOpacity
                 onPress={item.onPress}
@@ -309,14 +336,13 @@ export default function ConnectScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text
-                    style={[
-                      styles.contactLabel,
-                      { color: colors.mutedForeground },
-                    ]}
+                    style={[styles.contactLabel, { color: colors.mutedForeground }]}
                   >
                     {item.label}
                   </Text>
-                  <Text style={[styles.contactValue, { color: colors.foreground }]}>
+                  <Text
+                    style={[styles.contactValue, { color: colors.foreground }]}
+                  >
                     {item.value}
                   </Text>
                 </View>
@@ -337,16 +363,6 @@ export default function ConnectScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { paddingHorizontal: 20, gap: 24 },
-  pageTitle: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 4,
-  },
-  pageSubtitle: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    marginBottom: 8,
-  },
   aboutBanner: {
     padding: 20,
     gap: 8,
@@ -367,14 +383,33 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.85)",
     lineHeight: 20,
   },
+  quickGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  quickCard: {
+    width: "47%",
+    padding: 16,
+    borderWidth: 1,
+    alignItems: "center",
+    gap: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  quickLabel: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+  },
   sectionTitle: {
     fontSize: 18,
     fontFamily: "Inter_700Bold",
     marginBottom: 12,
   },
-  orgList: {
-    gap: 10,
-  },
+  orgList: { gap: 10 },
   orgCard: {
     flexDirection: "row",
     gap: 14,
@@ -444,9 +479,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     lineHeight: 20,
   },
-  divider: {
-    height: 1,
-  },
+  divider: { height: 1 },
   directionsBtn: {
     flexDirection: "row",
     alignItems: "center",
