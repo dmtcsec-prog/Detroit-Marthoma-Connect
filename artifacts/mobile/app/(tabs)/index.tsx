@@ -81,7 +81,7 @@ export default function HomeScreen() {
           style={StyleSheet.absoluteFill}
         />
         <Image
-          source={require("@/assets/images/church-exterior.png")}
+          source={require("@/assets/images/exterior.jpeg")}
           style={styles.heroImage}
           resizeMode="cover"
         />

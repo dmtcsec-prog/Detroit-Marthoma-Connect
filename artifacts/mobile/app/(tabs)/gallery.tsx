@@ -40,7 +40,7 @@ const GALLERY_ITEMS = [
     id: "4",
     title: "Church Fellowship",
     category: "Community",
-    source: require("@/assets/images/gallery-4.png"),
+    source: require("@/assets/images/fellowship.jpeg"),
   },
   {
     id: "5",
@@ -58,13 +58,13 @@ const GALLERY_ITEMS = [
     id: "7",
     title: "Our Church",
     category: "Church",
-    source: require("@/assets/images/church-exterior.png"),
+    source: require("@/assets/images/exterior.jpeg"),
   },
   {
     id: "8",
     title: "Sanctuary",
     category: "Church",
-    source: require("@/assets/images/church-interior.png"),
+    source: require("@/assets/images/interior.jpeg"),
   },
 ];
 
