@@ -258,7 +258,7 @@ export default function ConnectScreen() {
                 Address
               </Text>
               <Text style={[styles.locationValue, { color: colors.foreground }]}>
-                Detroit Metropolitan Area{"\n"}Michigan, USA
+                24518 Lahser Rd{"\n"}Southfield, MI 48033
               </Text>
             </View>
           </View>
@@ -279,7 +279,7 @@ export default function ConnectScreen() {
           <TouchableOpacity
             onPress={() =>
               Linking.openURL(
-                "https://maps.google.com/?q=Detroit+Mar+Thoma+Church"
+                "https://maps.google.com/?q=24518+Lahser+Rd,+Southfield,+MI+48033"
               )
             }
             activeOpacity={0.8}
