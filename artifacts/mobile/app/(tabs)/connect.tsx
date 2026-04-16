@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Linking,
   Platform,
+  Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -125,7 +126,12 @@ export default function ConnectScreen() {
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
-        <Ionicons name="star" size={32} color="rgba(255,255,255,0.4)" style={styles.bannerIcon} />
+        <Image
+          source={require("@/assets/images/church-logo.png")}
+          style={styles.bannerLogo}
+          resizeMode="contain"
+          tintColor="rgba(255,255,255,0.9)"
+        />
         <Text style={styles.bannerTitle}>Detroit Mar Thoma Church</Text>
         <Text style={styles.bannerText}>
           Part of the Mar Thoma Syrian Church of Malabar, a vibrant community
@@ -345,8 +351,10 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 8,
   },
-  bannerIcon: {
-    marginBottom: 4,
+  bannerLogo: {
+    width: 64,
+    height: 64,
+    marginBottom: 8,
   },
   bannerTitle: {
     fontSize: 18,

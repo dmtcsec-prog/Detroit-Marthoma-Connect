@@ -87,7 +87,12 @@ export default function HomeScreen() {
         />
         <View style={styles.heroOverlay} />
         <View style={styles.heroContent}>
-          <Text style={styles.heroSubtitle}>WELCOME TO</Text>
+          <Image
+            source={require("@/assets/images/church-logo.png")}
+            style={styles.heroLogo}
+            resizeMode="contain"
+            tintColor="#FFFFFF"
+          />
           <Text style={styles.heroTitle}>Detroit Mar Thoma Church</Text>
           <Text style={styles.heroTagline}>
             A Community of Faith, Hope & Love
@@ -217,12 +222,10 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 24,
   },
-  heroSubtitle: {
-    fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
-    color: "rgba(255,255,255,0.7)",
-    letterSpacing: 2,
-    marginBottom: 4,
+  heroLogo: {
+    width: 72,
+    height: 72,
+    marginBottom: 10,
   },
   heroTitle: {
     fontSize: 26,
