@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "rJqlhLQR3x9nwvzZSJ2zM"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "church app icon"
+
+[[generated]]
+id = "_2rxz8Ce1Sk-bSHZ1iQZg"
+uri = "file://artifacts/mobile/assets/images/church-exterior.png"
+type = "image"
+title = "church exterior"
+
+[[generated]]
+id = "QVboajyhqUWgUFnQ9HGyb"
+uri = "file://artifacts/mobile/assets/images/church-interior.png"
+type = "image"
+title = "church interior"
