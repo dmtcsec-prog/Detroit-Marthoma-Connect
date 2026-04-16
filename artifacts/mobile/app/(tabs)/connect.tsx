@@ -82,7 +82,7 @@ const CONTACT_INFO = [
     icon: "logo-youtube" as const,
     label: "YouTube",
     value: "DetroitMarthoma",
-    onPress: () => WebBrowser.openBrowserAsync("https://www.youtube.com/@detroitmarthoma"),
+    onPress: () => WebBrowser.openBrowserAsync("https://youtube.com/@detroitmarthomachurch?feature=shared"),
   },
 ];
 

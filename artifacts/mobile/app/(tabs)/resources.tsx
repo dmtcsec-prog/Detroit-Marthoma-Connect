@@ -15,7 +15,7 @@ import * as WebBrowser from "expo-web-browser";
 import { useColors } from "@/hooks/useColors";
 
 const ZEFFY_URL = "https://www.zeffy.com/en-US/donation-form/ff906594-fb85-4b18-8bcd-9c173483ea6b";
-const LIVESTREAM_URL = "https://www.youtube.com/@detroitmarthoma";
+const LIVESTREAM_URL = "https://youtube.com/@detroitmarthomachurch?feature=shared";
 
 const LITURGICAL_RESOURCES = [
   {
