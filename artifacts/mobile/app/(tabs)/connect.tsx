@@ -272,7 +272,7 @@ export default function ConnectScreen() {
                 Sunday Service
               </Text>
               <Text style={[styles.locationValue, { color: colors.foreground }]}>
-                9:00 AM — Holy Qurbana
+                9:00 AM — Sunday School{"\n"}10:15 AM — Holy Qurbana
               </Text>
             </View>
           </View>

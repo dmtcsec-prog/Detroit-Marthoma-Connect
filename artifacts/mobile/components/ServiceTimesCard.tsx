@@ -10,8 +10,8 @@ interface ServiceTime {
 }
 
 const SERVICE_TIMES: ServiceTime[] = [
-  { name: "Holy Qurbana (Communion)", time: "9:00 AM", language: "Malayalam & English" },
-  { name: "Sunday School", time: "10:30 AM", language: "English" },
+  { name: "Sunday School", time: "9:00 AM", language: "English" },
+  { name: "Holy Qurbana (Communion)", time: "10:15 AM", language: "Malayalam & English" },
   { name: "Bible Study", time: "Wednesdays 7:00 PM", language: "English" },
   { name: "Prayer Meeting", time: "Fridays 7:00 PM", language: "Malayalam" },
 ];

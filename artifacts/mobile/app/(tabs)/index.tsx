@@ -22,12 +22,12 @@ import { SectionHeader } from "@/components/SectionHeader";
 const UPCOMING_EVENTS = [
   {
     id: "1",
-    title: "Holy Qurbana Service",
-    date: "Apr 20",
-    time: "9:00 AM",
+    title: "Holy Qurbana — Malayalam",
+    date: "Apr 19",
+    time: "10:15 AM",
     location: "Main Sanctuary",
     type: "service" as const,
-    description: "Weekly Sunday Holy Qurbana Service",
+    description: "This Sunday's service will be conducted in Malayalam",
   },
   {
     id: "2",
