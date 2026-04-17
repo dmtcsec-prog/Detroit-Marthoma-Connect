@@ -10,10 +10,10 @@ interface ServiceTime {
 }
 
 const SERVICE_TIMES: ServiceTime[] = [
-  { name: "Sunday School", time: "9:00 AM", language: "English" },
-  { name: "Holy Qurbana (Communion)", time: "10:15 AM", language: "Malayalam & English" },
-  { name: "Bible Study", time: "Wednesdays 7:00 PM", language: "English" },
-  { name: "Prayer Meeting", time: "Fridays 7:00 PM", language: "Malayalam" },
+  { name: "Sunday School", time: "9:00 AM", language: "Every Sunday" },
+  { name: "Holy Qurbana (Communion)", time: "10:15 AM", language: "Alternates Malayalam / English" },
+  { name: "Intercessory Prayer (Online)", time: "Wed 7:00 – 8:00 PM", language: "Every Wednesday" },
+  { name: "Fasting Prayer (Online)", time: "Fri 10:30 – 11:30 AM", language: "Every Friday" },
 ];
 
 export function ServiceTimesCard() {
