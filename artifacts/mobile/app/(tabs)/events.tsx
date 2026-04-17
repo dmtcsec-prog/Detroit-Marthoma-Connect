@@ -11,7 +11,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { EventCard } from "@/components/EventCard";
 
-const ZOOM_LINK = "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09";
+const ZOOM_LINK =
+  "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09";
 
 const ALL_EVENTS = [
   {
@@ -98,16 +99,16 @@ const ALL_EVENTS = [
     category: "Weekly",
     link: ZOOM_LINK,
   },
-  {
-    id: "9",
-    title: "Women's Fellowship",
-    date: "May 3",
-    time: "10:00 AM",
-    location: "Fellowship Hall",
-    type: "event" as const,
-    description: "Martha Mariam Samajam monthly meeting and prayer",
-    category: "Special",
-  },
+  // {
+  //   id: "9",
+  //   title: "Women's Fellowship",
+  //   date: "May 3",
+  //   time: "10:00 AM",
+  //   location: "Fellowship Hall",
+  //   type: "event" as const,
+  //   description: "Martha Mariam Samajam monthly meeting and prayer",
+  //   category: "Special",
+  // },
 ];
 
 const FILTERS = ["All", "Sunday", "Weekly", "Special"];
@@ -131,8 +132,7 @@ export default function EventsScreen() {
         styles.content,
         {
           paddingTop: topPad + 16,
-          paddingBottom:
-            Platform.OS === "web" ? 34 + 84 : insets.bottom + 84,
+          paddingBottom: Platform.OS === "web" ? 34 + 84 : insets.bottom + 84,
         },
       ]}
       showsVerticalScrollIndicator={false}
