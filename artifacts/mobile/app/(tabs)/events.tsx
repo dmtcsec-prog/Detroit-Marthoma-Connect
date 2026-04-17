@@ -11,6 +11,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { EventCard } from "@/components/EventCard";
 
+const ZOOM_LINK = "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09";
+
 const ALL_EVENTS = [
   {
     id: "1",
@@ -41,6 +43,7 @@ const ALL_EVENTS = [
     type: "meeting" as const,
     description: "Weekly Wednesday intercessory prayer meeting held online",
     category: "Weekly",
+    link: ZOOM_LINK,
   },
   {
     id: "4",
@@ -51,6 +54,7 @@ const ALL_EVENTS = [
     type: "service" as const,
     description: "Weekly Friday fasting prayer held online",
     category: "Weekly",
+    link: ZOOM_LINK,
   },
   {
     id: "5",
@@ -81,6 +85,7 @@ const ALL_EVENTS = [
     type: "meeting" as const,
     description: "Weekly Wednesday intercessory prayer meeting held online",
     category: "Weekly",
+    link: ZOOM_LINK,
   },
   {
     id: "8",
@@ -91,6 +96,7 @@ const ALL_EVENTS = [
     type: "service" as const,
     description: "Weekly Friday fasting prayer held online",
     category: "Weekly",
+    link: ZOOM_LINK,
   },
   {
     id: "9",
@@ -187,6 +193,7 @@ export default function EventsScreen() {
           location={event.location}
           type={event.type}
           description={event.description}
+          link={event.link}
         />
       ))}
 

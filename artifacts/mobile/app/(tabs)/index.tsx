@@ -37,6 +37,7 @@ const UPCOMING_EVENTS = [
     location: "Online",
     type: "meeting" as const,
     description: "Weekly Wednesday intercessory prayer meeting held online",
+    link: "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09",
   },
   {
     id: "3",
@@ -46,6 +47,7 @@ const UPCOMING_EVENTS = [
     location: "Online",
     type: "service" as const,
     description: "Weekly Friday fasting prayer held online",
+    link: "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09",
   },
 ];
 
@@ -153,6 +155,7 @@ export default function HomeScreen() {
             location={event.location}
             type={event.type}
             description={event.description}
+            link={(event as any).link}
           />
         ))}
       </View>

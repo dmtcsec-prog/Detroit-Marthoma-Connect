@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as WebBrowser from "expo-web-browser";
 import { useColors } from "@/hooks/useColors";
 
 interface EventCardProps {
@@ -10,6 +11,7 @@ interface EventCardProps {
   location?: string;
   description?: string;
   type?: "service" | "event" | "meeting";
+  link?: string;
   onPress?: () => void;
 }
 
@@ -26,6 +28,7 @@ export function EventCard({
   location,
   description,
   type = "event",
+  link,
   onPress,
 }: EventCardProps) {
   const colors = useColors();
@@ -91,6 +94,17 @@ export function EventCard({
             {description}
           </Text>
         )}
+
+        {link && (
+          <TouchableOpacity
+            onPress={() => WebBrowser.openBrowserAsync(link)}
+            activeOpacity={0.8}
+            style={[styles.joinBtn, { backgroundColor: colors.primary }]}
+          >
+            <Ionicons name="videocam-outline" size={13} color="#fff" />
+            <Text style={styles.joinBtnText}>Join Online</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View
@@ -127,6 +141,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
   dateMonth: {
     fontSize: 10,
@@ -163,11 +178,27 @@ const styles = StyleSheet.create({
     marginTop: 2,
     lineHeight: 18,
   },
+  joinBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    alignSelf: "flex-start",
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
+  joinBtnText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+    color: "#fff",
+  },
   typeIndicator: {
     width: 32,
     height: 32,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
 });
