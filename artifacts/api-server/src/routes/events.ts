@@ -35,10 +35,21 @@ function guessEventType(
   return "event";
 }
 
+const DMTC_ZOOM = "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09";
+
 function extractZoomLink(description?: string, location?: string): string | undefined {
   const text = `${description ?? ""} ${location ?? ""}`;
   const match = text.match(/https?:\/\/[^\s"<>]+zoom\.us\/j\/[^\s"<>]+/);
   return match?.[0];
+}
+
+function isOnlinePrayerEvent(title: string, description?: string, location?: string): boolean {
+  const text = `${title} ${description ?? ""} ${location ?? ""}`.toLowerCase();
+  return (
+    text.includes("online") ||
+    text.includes("intercessory") ||
+    (text.includes("prayer") && !text.includes("in-person"))
+  );
 }
 
 const TZ = "America/Detroit";
@@ -133,7 +144,10 @@ router.get("/events", async (req, res) => {
         description: item.description?.replace(/<[^>]+>/g, "").trim(),
         type: guessEventType(item.summary ?? ""),
         category: categorizeEvent(item.summary ?? ""),
-        link: extractZoomLink(item.description, item.location),
+        link: extractZoomLink(item.description, item.location) ??
+          (isOnlinePrayerEvent(item.summary ?? "", item.description, item.location)
+            ? DMTC_ZOOM
+            : undefined),
       };
     });
 

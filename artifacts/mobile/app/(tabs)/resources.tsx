@@ -11,10 +11,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import * as Linking from "expo-linking";
 import { useColors } from "@/hooks/useColors";
 
 const ZEFFY_URL = "https://www.zeffy.com/en-US/donation-form/ff906594-fb85-4b18-8bcd-9c173483ea6b";
 const LIVESTREAM_URL = "https://youtube.com/@detroitmarthomachurch?feature=shared";
+const DMTC_ZOOM_URL = "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09";
 
 const LITURGICAL_RESOURCES = [
   {
@@ -193,6 +195,33 @@ export default function ResourcesScreen() {
           </Text>
         </View>
         <Ionicons name="logo-youtube" size={28} color="#ef4444" />
+      </TouchableOpacity>
+
+      {/* DMTC Meetings — Zoom */}
+      <TouchableOpacity
+        onPress={() => void Linking.openURL(DMTC_ZOOM_URL)}
+        activeOpacity={0.85}
+        style={[
+          styles.liveCard,
+          {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+            borderRadius: colors.radius,
+          },
+        ]}
+      >
+        <View style={[styles.liveBadge, { backgroundColor: "#2D8CFF" }]}>
+          <Ionicons name="videocam" size={12} color="#fff" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.liveTitle, { color: colors.foreground }]}>
+            DMTC Meetings
+          </Text>
+          <Text style={[styles.liveSubtitle, { color: colors.mutedForeground }]}>
+            Join intercessory & online prayer meetings on Zoom
+          </Text>
+        </View>
+        <Ionicons name="arrow-forward" size={20} color={colors.mutedForeground} />
       </TouchableOpacity>
 
       {/* Liturgical Resources */}
