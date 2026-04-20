@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import * as Clipboard from "expo-clipboard";
 import { useColors } from "@/hooks/useColors";
 
 const ORGANIZATIONS = [
@@ -72,6 +73,7 @@ const CONTACT_INFO = [
     value: "info@detroitmarthoma.org",
     url: "mailto:info@detroitmarthoma.org",
     external: true,
+    copyValue: "info@detroitmarthoma.org",
   },
   {
     icon: "logo-facebook" as const,
@@ -116,7 +118,14 @@ export default function ConnectScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
+
+  async function handleCopy(value: string, key: string) {
+    await Clipboard.setStringAsync(value);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  }
 
   return (
     <ScrollView
@@ -354,41 +363,86 @@ export default function ConnectScreen() {
               {index > 0 && (
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
               )}
-              <TouchableOpacity
-                onPress={() =>
-                  item.external
-                    ? Linking.openURL(item.url)
-                    : router.push({ pathname: "/webview", params: { url: item.url, title: item.label } })
-                }
-                activeOpacity={0.7}
-                style={styles.contactRow}
-              >
-                <View
-                  style={[
-                    styles.contactIconBox,
-                    { backgroundColor: colors.primary + "18" },
-                  ]}
+              <View style={styles.contactRow}>
+                <TouchableOpacity
+                  onPress={() =>
+                    item.external
+                      ? Linking.openURL(item.url)
+                      : router.push({ pathname: "/webview", params: { url: item.url, title: item.label } })
+                  }
+                  activeOpacity={0.7}
+                  style={styles.contactRowInner}
                 >
-                  <Ionicons name={item.icon} size={18} color={colors.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={[styles.contactLabel, { color: colors.mutedForeground }]}
+                  <View
+                    style={[
+                      styles.contactIconBox,
+                      { backgroundColor: colors.primary + "18" },
+                    ]}
                   >
-                    {item.label}
-                  </Text>
-                  <Text
-                    style={[styles.contactValue, { color: colors.foreground }]}
+                    <Ionicons name={item.icon} size={18} color={colors.primary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[styles.contactLabel, { color: colors.mutedForeground }]}
+                    >
+                      {item.label}
+                    </Text>
+                    <Text
+                      style={[styles.contactValue, { color: colors.foreground }]}
+                    >
+                      {item.value}
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={colors.mutedForeground}
+                  />
+                </TouchableOpacity>
+
+                {"copyValue" in item && item.copyValue && (
+                  <TouchableOpacity
+                    onPress={() => handleCopy(item.copyValue as string, item.label)}
+                    activeOpacity={0.7}
+                    style={[
+                      styles.copyBtn,
+                      {
+                        backgroundColor:
+                          copiedKey === item.label
+                            ? colors.primary + "20"
+                            : colors.secondary,
+                        borderColor:
+                          copiedKey === item.label
+                            ? colors.primary
+                            : colors.border,
+                      },
+                    ]}
                   >
-                    {item.value}
-                  </Text>
-                </View>
-                <Ionicons
-                  name="chevron-forward"
-                  size={16}
-                  color={colors.mutedForeground}
-                />
-              </TouchableOpacity>
+                    <Ionicons
+                      name={copiedKey === item.label ? "checkmark" : "copy-outline"}
+                      size={15}
+                      color={
+                        copiedKey === item.label
+                          ? colors.primary
+                          : colors.mutedForeground
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.copyBtnText,
+                        {
+                          color:
+                            copiedKey === item.label
+                              ? colors.primary
+                              : colors.mutedForeground,
+                        },
+                      ]}
+                    >
+                      {copiedKey === item.label ? "Copied!" : "Copy"}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
           ))}
         </View>
@@ -548,8 +602,15 @@ const styles = StyleSheet.create({
   contactRow: {
     flexDirection: "row",
     alignItems: "center",
+    paddingRight: 12,
+  },
+  contactRowInner: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     padding: 14,
+    paddingRight: 8,
   },
   contactIconBox: {
     width: 36,
@@ -565,6 +626,19 @@ const styles = StyleSheet.create({
   },
   contactValue: {
     fontSize: 14,
+    fontFamily: "Inter_500Medium",
+  },
+  copyBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  copyBtnText: {
+    fontSize: 12,
     fontFamily: "Inter_500Medium",
   },
 });
