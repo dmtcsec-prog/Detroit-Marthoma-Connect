@@ -276,28 +276,58 @@ export default function ConnectScreen() {
               </Text>
             </View>
           </View>
-          <TouchableOpacity
-            onPress={() =>
-              Linking.openURL(
-                "https://maps.google.com/?q=24518+Lahser+Rd,+Southfield,+MI+48033"
-              )
-            }
-            activeOpacity={0.8}
-            style={[
-              styles.directionsBtn,
-              {
-                backgroundColor: colors.primary,
-                borderRadius: colors.radius - 4,
-              },
-            ]}
-          >
-            <Ionicons name="navigate-outline" size={16} color={colors.primaryForeground} />
-            <Text
-              style={[styles.directionsBtnText, { color: colors.primaryForeground }]}
+          <View style={styles.directionsBtnRow}>
+            {Platform.OS === "ios" && (
+              <TouchableOpacity
+                onPress={() =>
+                  Linking.openURL(
+                    "https://maps.apple.com/place?address=24518%20Lahser%20Rd,%20Southfield,%20MI%20%2048033,%20United%20States&coordinate=42.468832,-83.259745&name=Detroit%20Mar%20Thoma%20Church&place-id=IADD7D8ED6651A307&map=explore"
+                  )
+                }
+                activeOpacity={0.8}
+                style={[
+                  styles.directionsBtn,
+                  styles.directionsBtnFlex,
+                  {
+                    backgroundColor: colors.card,
+                    borderRadius: colors.radius - 4,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <Ionicons name="navigate" size={16} color={colors.primary} />
+                <Text
+                  style={[styles.directionsBtnText, { color: colors.foreground }]}
+                >
+                  Apple Maps
+                </Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() =>
+                Linking.openURL(
+                  "https://maps.google.com/?q=24518+Lahser+Rd,+Southfield,+MI+48033"
+                )
+              }
+              activeOpacity={0.8}
+              style={[
+                styles.directionsBtn,
+                styles.directionsBtnFlex,
+                {
+                  backgroundColor: colors.primary,
+                  borderRadius: colors.radius - 4,
+                },
+              ]}
             >
-              Get Directions
-            </Text>
-          </TouchableOpacity>
+              <Ionicons name="navigate-outline" size={16} color={colors.primaryForeground} />
+              <Text
+                style={[styles.directionsBtnText, { color: colors.primaryForeground }]}
+              >
+                Google Maps
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
@@ -480,13 +510,20 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   divider: { height: 1 },
+  directionsBtnRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 4,
+  },
+  directionsBtnFlex: {
+    flex: 1,
+  },
   directionsBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 12,
     gap: 6,
-    marginTop: 4,
   },
   directionsBtnText: {
     fontSize: 14,
