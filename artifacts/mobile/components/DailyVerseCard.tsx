@@ -1,60 +1,83 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useColors } from "@/hooks/useColors";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Linking from "expo-linking";
 
-const DAILY_VERSES = [
+const FALLBACK_VERSES = [
   {
-    verse:
-      "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.",
+    verse: "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.",
     reference: "John 3:16",
+    bibleLink: "https://www.bible.com/verse-of-the-day",
   },
   {
-    verse:
-      "I can do all this through him who gives me strength.",
+    verse: "I can do all this through him who gives me strength.",
     reference: "Philippians 4:13",
+    bibleLink: "https://www.bible.com/verse-of-the-day",
   },
   {
-    verse:
-      "The Lord is my shepherd, I lack nothing. He makes me lie down in green pastures.",
-    reference: "Psalm 23:1-2",
-  },
-  {
-    verse:
-      "Trust in the Lord with all your heart and lean not on your own understanding.",
+    verse: "Trust in the Lord with all your heart and lean not on your own understanding.",
     reference: "Proverbs 3:5",
+    bibleLink: "https://www.bible.com/verse-of-the-day",
   },
   {
-    verse:
-      "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.",
-    reference: "Joshua 1:9",
-  },
-  {
-    verse:
-      "Come to me, all you who are weary and burdened, and I will give you rest.",
+    verse: "Come to me, all you who are weary and burdened, and I will give you rest.",
     reference: "Matthew 11:28",
-  },
-  {
-    verse:
-      "And we know that in all things God works for the good of those who love him.",
-    reference: "Romans 8:28",
+    bibleLink: "https://www.bible.com/verse-of-the-day",
   },
 ];
 
+interface VerseData {
+  verse: string;
+  reference: string;
+  bibleLink: string;
+}
+
+function getApiUrl(): string {
+  const domain = process.env.EXPO_PUBLIC_DOMAIN;
+  if (domain) return `https://${domain}/api`;
+  return "/api";
+}
+
+function getFallback(): VerseData {
+  const dayOfYear = Math.floor(
+    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
+  );
+  return FALLBACK_VERSES[dayOfYear % FALLBACK_VERSES.length];
+}
+
 export function DailyVerseCard() {
   const colors = useColors();
-  const [verse, setVerse] = useState(DAILY_VERSES[0]);
+  const [verseData, setVerseData] = useState<VerseData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const dayOfYear = Math.floor(
-      (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) /
-        86400000
-    );
-    setVerse(DAILY_VERSES[dayOfYear % DAILY_VERSES.length]);
+    async function fetchVerse() {
+      try {
+        const res = await fetch(`${getApiUrl()}/verse-of-the-day`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as VerseData;
+        setVerseData(data);
+      } catch {
+        setVerseData(getFallback());
+      } finally {
+        setLoading(false);
+      }
+    }
+    void fetchVerse();
   }, []);
 
+  const handlePress = () => {
+    const link = verseData?.bibleLink ?? "https://www.bible.com/verse-of-the-day";
+    void Linking.openURL(link);
+  };
+
   return (
-    <View style={[styles.container, { borderRadius: colors.radius }]}>
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={handlePress}
+      style={[styles.container, { borderRadius: colors.radius }]}
+    >
       <LinearGradient
         colors={[colors.primary, "#5A0E0E"]}
         start={{ x: 0, y: 0 }}
@@ -62,10 +85,17 @@ export function DailyVerseCard() {
         style={[styles.gradient, { borderRadius: colors.radius }]}
       >
         <Text style={styles.label}>VERSE OF THE DAY</Text>
-        <Text style={styles.verse}>"{verse.verse}"</Text>
-        <Text style={styles.reference}>— {verse.reference}</Text>
+        {loading ? (
+          <ActivityIndicator color="rgba(255,255,255,0.7)" style={styles.loader} />
+        ) : (
+          <>
+            <Text style={styles.verse}>"{verseData?.verse}"</Text>
+            <Text style={styles.reference}>— {verseData?.reference}</Text>
+          </>
+        )}
+        <Text style={styles.tapHint}>Tap to open in Bible app</Text>
       </LinearGradient>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -88,6 +118,9 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginBottom: 10,
   },
+  loader: {
+    marginVertical: 20,
+  },
   verse: {
     fontSize: 15,
     fontFamily: "Inter_400Regular",
@@ -100,5 +133,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
     color: "rgba(255,255,255,0.85)",
+    marginBottom: 10,
+  },
+  tapHint: {
+    fontSize: 10,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.45)",
+    marginTop: 2,
   },
 });
