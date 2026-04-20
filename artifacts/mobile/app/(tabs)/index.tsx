@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   Platform,
+  ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -18,43 +19,14 @@ import { DailyVerseCard } from "@/components/DailyVerseCard";
 import { ServiceTimesCard } from "@/components/ServiceTimesCard";
 import { EventCard } from "@/components/EventCard";
 import { SectionHeader } from "@/components/SectionHeader";
-
-const UPCOMING_EVENTS = [
-  {
-    id: "1",
-    title: "Holy Qurbana — Malayalam",
-    date: "Apr 19",
-    time: "10:15 AM",
-    location: "Main Sanctuary",
-    type: "service" as const,
-    description: "This Sunday's service in Malayalam. Services alternate Malayalam / English each week.",
-  },
-  {
-    id: "2",
-    title: "Intercessory Prayer (Online)",
-    date: "Apr 22",
-    time: "7:00 – 8:00 PM",
-    location: "Online",
-    type: "meeting" as const,
-    description: "Weekly Wednesday intercessory prayer meeting held online",
-    link: "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09",
-  },
-  {
-    id: "3",
-    title: "Fasting Prayer (Online)",
-    date: "Apr 24",
-    time: "10:30 – 11:30 AM",
-    location: "Online",
-    type: "service" as const,
-    description: "Weekly Friday fasting prayer held online",
-    link: "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09",
-  },
-];
+import { useEvents } from "@/hooks/useEvents";
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { events, loading: eventsLoading } = useEvents();
+  const upcomingEvents = events.slice(0, 3);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
@@ -146,7 +118,12 @@ export default function HomeScreen() {
           title="Upcoming Events"
           onSeeAll={() => router.push("/(tabs)/events")}
         />
-        {UPCOMING_EVENTS.map((event) => (
+        {eventsLoading && (
+          <View style={{ alignItems: "center", paddingVertical: 20 }}>
+            <ActivityIndicator size="small" color={colors.primary} />
+          </View>
+        )}
+        {!eventsLoading && upcomingEvents.map((event) => (
           <EventCard
             key={event.id}
             title={event.title}
@@ -155,7 +132,7 @@ export default function HomeScreen() {
             location={event.location}
             type={event.type}
             description={event.description}
-            link={(event as any).link}
+            link={event.link}
           />
         ))}
       </View>
