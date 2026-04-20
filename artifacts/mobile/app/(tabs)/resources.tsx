@@ -5,13 +5,12 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  Linking,
   Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import * as WebBrowser from "expo-web-browser";
+import { useRouter } from "expo-router";
 import { useColors } from "@/hooks/useColors";
 
 const ZEFFY_URL = "https://www.zeffy.com/en-US/donation-form/ff906594-fb85-4b18-8bcd-9c173483ea6b";
@@ -93,9 +92,15 @@ function ResourceRow({
   url: string;
 }) {
   const colors = useColors();
+  const router = useRouter();
   return (
     <TouchableOpacity
-      onPress={() => WebBrowser.openBrowserAsync(url)}
+      onPress={() =>
+        router.push({
+          pathname: "/webview",
+          params: { url, title },
+        })
+      }
       activeOpacity={0.7}
       style={[styles.resourceRow, { borderBottomColor: colors.border }]}
     >
@@ -118,6 +123,7 @@ function ResourceRow({
 export default function ResourcesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
   return (
@@ -142,7 +148,7 @@ export default function ResourcesScreen() {
 
       {/* Online Donation — Zeffy */}
       <TouchableOpacity
-        onPress={() => WebBrowser.openBrowserAsync(ZEFFY_URL)}
+        onPress={() => router.push({ pathname: "/webview", params: { url: ZEFFY_URL, title: "Online Donation" } })}
         activeOpacity={0.85}
         style={[styles.donateCard, { borderRadius: colors.radius }]}
       >
@@ -164,7 +170,7 @@ export default function ResourcesScreen() {
 
       {/* Live Streamed Events */}
       <TouchableOpacity
-        onPress={() => WebBrowser.openBrowserAsync(LIVESTREAM_URL)}
+        onPress={() => router.push({ pathname: "/webview", params: { url: LIVESTREAM_URL, title: "Live Streamed Events" } })}
         activeOpacity={0.85}
         style={[
           styles.liveCard,

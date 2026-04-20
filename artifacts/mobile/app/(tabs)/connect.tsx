@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { useColors } from "@/hooks/useColors";
 
 const ORGANIZATIONS = [
@@ -64,25 +63,29 @@ const CONTACT_INFO = [
     icon: "globe-outline" as const,
     label: "Website",
     value: "detroitmarthoma.org",
-    onPress: () => WebBrowser.openBrowserAsync("https://detroitmarthoma.org/main/"),
+    url: "https://detroitmarthoma.org/main/",
+    external: false,
   },
   {
     icon: "mail-outline" as const,
     label: "Email",
     value: "info@detroitmarthoma.org",
-    onPress: () => Linking.openURL("mailto:info@detroitmarthoma.org"),
+    url: "mailto:info@detroitmarthoma.org",
+    external: true,
   },
   {
     icon: "logo-facebook" as const,
     label: "Facebook",
     value: "Detroit Mar Thoma Church",
-    onPress: () => WebBrowser.openBrowserAsync("https://www.facebook.com/detroitmarthoma"),
+    url: "https://www.facebook.com/detroitmarthoma",
+    external: false,
   },
   {
     icon: "logo-youtube" as const,
     label: "YouTube",
     value: "DetroitMarthoma",
-    onPress: () => WebBrowser.openBrowserAsync("https://youtube.com/@detroitmarthomachurch?feature=shared"),
+    url: "https://youtube.com/@detroitmarthomachurch?feature=shared",
+    external: false,
   },
 ];
 
@@ -352,7 +355,11 @@ export default function ConnectScreen() {
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
               )}
               <TouchableOpacity
-                onPress={item.onPress}
+                onPress={() =>
+                  item.external
+                    ? Linking.openURL(item.url)
+                    : router.push({ pathname: "/webview", params: { url: item.url, title: item.label } })
+                }
                 activeOpacity={0.7}
                 style={styles.contactRow}
               >
