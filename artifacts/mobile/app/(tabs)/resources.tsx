@@ -172,7 +172,7 @@ export default function ResourcesScreen() {
 
       {/* Live Streamed Events */}
       <TouchableOpacity
-        onPress={() => router.push({ pathname: "/webview", params: { url: LIVESTREAM_URL, title: "Live Streamed Events" } })}
+        onPress={() => void Linking.openURL(LIVESTREAM_URL)}
         activeOpacity={0.85}
         style={[
           styles.liveCard,
