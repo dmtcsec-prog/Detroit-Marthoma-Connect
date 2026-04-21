@@ -1,4 +1,5 @@
 uploads = []
+outputs = []
 
 [[generated]]
 id = "_2rxz8Ce1Sk-bSHZ1iQZg"
@@ -47,9 +48,3 @@ id = "SuDYAlM71n4dP2Qm_TeER"
 uri = "file://artifacts/mobile/assets/images/gallery-6.png"
 type = "image"
 title = "youth fellowship"
-
-[[outputs]]
-id = "_FbtJdwY2Urt4MuXy4LSE"
-uri = "file://detroit-mar-thoma-church.tar.gz"
-type = "unspecified"
-title = "Detroit Mar Thoma Church — Project Files"
