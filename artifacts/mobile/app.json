@@ -17,7 +17,9 @@
       "supportsTablet": false,
       "buildNumber": "2"
     },
-    "android": {},
+    "android": {
+      "package": "com.dmtc.sec.mobile"
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
@@ -34,6 +36,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5c5a463b-14ba-44e8-9a88-2485e1a4e456"
+      }
     }
   }
 }
