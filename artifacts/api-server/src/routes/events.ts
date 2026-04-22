@@ -1,7 +1,10 @@
 import { Router } from "express";
-import { ReplitConnectors } from "@replit/connectors-sdk";
 
 const router = Router();
+
+const CALENDAR_ID = "dmtc.sec@gmail.com";
+const DMTC_ZOOM = "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09";
+const TZ = "America/Detroit";
 
 function categorizeEvent(title: string): string {
   const lower = title.toLowerCase();
@@ -22,9 +25,7 @@ function categorizeEvent(title: string): string {
   return "Special";
 }
 
-function guessEventType(
-  title: string,
-): "service" | "event" | "meeting" {
+function guessEventType(title: string): "service" | "event" | "meeting" {
   const lower = title.toLowerCase();
   if (lower.includes("qurbana") || lower.includes("service") || lower.includes("worship")) {
     return "service";
@@ -34,8 +35,6 @@ function guessEventType(
   }
   return "event";
 }
-
-const DMTC_ZOOM = "https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09";
 
 function extractZoomLink(description?: string, location?: string): string | undefined {
   const text = `${description ?? ""} ${location ?? ""}`;
@@ -52,14 +51,15 @@ function isOnlinePrayerEvent(title: string, description?: string, location?: str
   );
 }
 
-const TZ = "America/Detroit";
-
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr);
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TZ });
 }
 
-function formatTime(start: { dateTime?: string; date?: string }, end: { dateTime?: string; date?: string }): string {
+function formatTime(
+  start: { dateTime?: string; date?: string },
+  end: { dateTime?: string; date?: string }
+): string {
   if (!start.dateTime) return "All Day";
   const s = new Date(start.dateTime);
   const e = end.dateTime ? new Date(end.dateTime) : null;
@@ -72,47 +72,22 @@ function formatTime(start: { dateTime?: string; date?: string }, end: { dateTime
 
 router.get("/events", async (req, res) => {
   try {
-    const connectors = new ReplitConnectors();
-
-    const calListRes = await connectors.proxy("google-calendar", "/calendar/v3/users/me/calendarList", {
-      method: "GET",
-    });
-
-    if (!calListRes.ok) {
-      const text = await calListRes.text();
-      res.status(502).json({ error: "Failed to fetch calendar list", detail: text });
+    const apiKey = process.env.GOOGLE_CALENDAR_API_KEY;
+    if (!apiKey) {
+      res.status(500).json({ error: "GOOGLE_CALENDAR_API_KEY not configured" });
       return;
     }
 
-    const calList = (await calListRes.json()) as { items?: Array<{ id: string; summary: string }> };
-    const calendars = calList.items ?? [];
-
-    const target = calendars.find(
-      (c) =>
-        c.summary.toLowerCase().includes("detroit mar thoma") ||
-        c.summary.toLowerCase().includes("detroit marthoma")
-    );
-
-    if (!target) {
-      res.status(404).json({
-        error: "Calendar not found",
-        available: calendars.map((c) => c.summary),
-      });
-      return;
-    }
-
-    const calendarId = encodeURIComponent(target.id);
     const now = new Date();
     const timeMin = encodeURIComponent(now.toISOString());
     const threeMonthsLater = new Date(now);
     threeMonthsLater.setMonth(threeMonthsLater.getMonth() + 3);
     const timeMax = encodeURIComponent(threeMonthsLater.toISOString());
+    const calId = encodeURIComponent(CALENDAR_ID);
 
-    const eventsRes = await connectors.proxy(
-      "google-calendar",
-      `/calendar/v3/calendars/${calendarId}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=50`,
-      { method: "GET" }
-    );
+    const url = `https://www.googleapis.com/calendar/v3/calendars/${calId}/events?key=${apiKey}&timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=50`;
+
+    const eventsRes = await fetch(url);
 
     if (!eventsRes.ok) {
       const text = await eventsRes.text();
@@ -144,14 +119,15 @@ router.get("/events", async (req, res) => {
         description: item.description?.replace(/<[^>]+>/g, "").trim(),
         type: guessEventType(item.summary ?? ""),
         category: categorizeEvent(item.summary ?? ""),
-        link: extractZoomLink(item.description, item.location) ??
+        link:
+          extractZoomLink(item.description, item.location) ??
           (isOnlinePrayerEvent(item.summary ?? "", item.description, item.location)
             ? DMTC_ZOOM
             : undefined),
       };
     });
 
-    res.json({ events, calendarName: target.summary });
+    res.json({ events, calendarName: "Detroit Mar Thoma Calendar" });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     res.status(500).json({ error: "Internal server error", detail: message });
