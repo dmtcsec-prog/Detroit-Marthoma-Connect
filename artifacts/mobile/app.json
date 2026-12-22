@@ -2,7 +2,7 @@
   "expo": {
     "name": "Detroit Mar Thoma Church",
     "slug": "mobile",
-    "version": "1.0.1",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mobile",
@@ -14,11 +14,35 @@
       "backgroundColor": "#FFFFFF"
     },
     "ios": {
+      "bundleIdentifier": "app.replit.detroitmarthomachurch",
       "supportsTablet": false,
-      "buildNumber": "2"
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": ["venmo"]
+      }
     },
     "android": {
-      "package": "detroit.marthoma.church"
+      "package": "detroit.marthoma.church",
+      "permissions": [
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ],
+      "intentFilters": [],
+      "queries": {
+        "package": ["com.venmo"],
+        "intent": [
+          {
+            "action": "VIEW",
+            "data": { "scheme": "venmo" }
+          }
+        ]
+      }
     },
     "web": {
       "favicon": "./assets/images/icon.png"
@@ -31,7 +55,21 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Allow Detroit Mar Thoma Church to save photos from the gallery to your camera roll.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow Detroit Mar Thoma Church to add church events to your calendar."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,74 +12,56 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { useColors } from "@/hooks/useColors";
 
-const ORGANIZATIONS = [
-  {
-    id: "1",
-    name: "Sunday School",
-    description:
-      "Nurturing the faith of our children and youth through Biblical education.",
-    icon: "school-outline" as const,
-    age: "Ages 4–18",
-  },
-  {
-    id: "2",
-    name: "MMVS Youth",
-    description:
-      "Mar Thoma Yuvajana Sakhyam — vibrant fellowship for young adults.",
-    icon: "people-outline" as const,
-    age: "Ages 18–35",
-  },
-  {
-    id: "3",
-    name: "Martha Mariam Samajam",
-    description:
-      "Women's fellowship rooted in prayer, service, and Biblical sisterhood.",
-    icon: "heart-outline" as const,
-    age: "Women",
-  },
-  {
-    id: "4",
-    name: "Choir & Worship",
-    description:
-      "Leading the congregation in praise through hymns and contemporary music.",
-    icon: "musical-notes-outline" as const,
-    age: "All Ages",
-  },
-  {
-    id: "5",
-    name: "Sevika Sanghom",
-    description:
-      "Serving the community through charitable works and outreach programs.",
-    icon: "hand-left-outline" as const,
-    age: "Adults",
-  },
-];
 
 const CONTACT_INFO = [
   {
     icon: "globe-outline" as const,
     label: "Website",
     value: "detroitmarthoma.org",
-    url: "https://detroitmarthoma.org/main/",
+    url: "https://detroitmarthoma.org/home/",
     external: false,
   },
   {
     icon: "mail-outline" as const,
-    label: "Email",
-    value: "info@detroitmarthoma.org",
-    url: "mailto:info@detroitmarthoma.org",
+    label: "Vicar",
+    value: "vicar@detroitmarthoma.org",
+    url: "mailto:vicar@detroitmarthoma.org",
     external: true,
-    copyValue: "info@detroitmarthoma.org",
+    copyValue: "vicar@detroitmarthoma.org",
+  },
+  {
+    icon: "mail-outline" as const,
+    label: "Vice President",
+    value: "vp@detroitmarthoma.org",
+    url: "mailto:vp@detroitmarthoma.org",
+    external: true,
+    copyValue: "vp@detroitmarthoma.org",
+  },
+  {
+    icon: "mail-outline" as const,
+    label: "Secretary",
+    value: "sec@detroitmarthoma.org",
+    url: "mailto:sec@detroitmarthoma.org",
+    external: true,
+    copyValue: "sec@detroitmarthoma.org",
+  },
+  {
+    icon: "mail-outline" as const,
+    label: "Trustees",
+    value: "trustees@detroitmarthoma.org",
+    url: "mailto:trustees@detroitmarthoma.org",
+    external: true,
+    copyValue: "trustees@detroitmarthoma.org",
   },
   {
     icon: "logo-facebook" as const,
     label: "Facebook",
     value: "Detroit Mar Thoma Church",
-    url: "https://www.facebook.com/detroitmarthoma",
+    url: "https://www.facebook.com/detroit.mar.thoma/",
     external: false,
   },
   {
@@ -91,26 +73,40 @@ const CONTACT_INFO = [
   },
 ];
 
-const QUICK_LINKS = [
+type QuickLinkRoute = {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  label: string;
+  route: "/(tabs)/devotionals" | "/(tabs)/events" | "/(tabs)/resources" | "/memory-verses";
+  webviewUrl?: undefined;
+};
+
+type QuickLinkWebview = {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  label: string;
+  webviewUrl: string;
+  route?: undefined;
+};
+
+const QUICK_LINKS: Array<QuickLinkRoute | QuickLinkWebview> = [
   {
-    icon: "book-outline" as const,
+    icon: "book-outline",
     label: "Devotionals",
-    route: "/(tabs)/devotionals" as const,
+    route: "/(tabs)/devotionals",
   },
   {
-    icon: "calendar-outline" as const,
-    label: "Events",
-    route: "/(tabs)/events" as const,
+    icon: "bookmark-outline",
+    label: "Memory Verses",
+    route: "/memory-verses",
   },
   {
-    icon: "folder-open-outline" as const,
+    icon: "folder-open-outline",
     label: "Resources",
-    route: "/(tabs)/resources" as const,
+    route: "/(tabs)/resources",
   },
   {
-    icon: "images-outline" as const,
-    label: "Gallery",
-    route: "/(tabs)/gallery" as const,
+    icon: "megaphone-outline",
+    label: "Announcements",
+    webviewUrl: "https://detroitmarthoma.org/home/#e-n-accordion-item-1806",
   },
 ];
 
@@ -118,8 +114,25 @@ export default function ConnectScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { scrollTo } = useLocalSearchParams<{ scrollTo?: string }>();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const scrollViewRef = useRef<ScrollView>(null);
+  const findUsSectionY = useRef<number | null>(null);
+  const hasScrolledRef = useRef(false);
+  const [findUsLayoutReady, setFindUsLayoutReady] = useState(false);
+
+  useEffect(() => {
+    if (scrollTo !== "findUs" || hasScrolledRef.current) return;
+    if (!findUsLayoutReady || findUsSectionY.current === null) return;
+
+    hasScrolledRef.current = true;
+    const y = findUsSectionY.current;
+    setTimeout(() => {
+      scrollViewRef.current?.scrollTo({ y, animated: true });
+    }, 100);
+    router.replace("/(tabs)/connect");
+  }, [scrollTo, findUsLayoutReady]);
 
   async function handleCopy(value: string, key: string) {
     await Clipboard.setStringAsync(value);
@@ -129,6 +142,7 @@ export default function ConnectScreen() {
 
   return (
     <ScrollView
+      ref={scrollViewRef}
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={[
         styles.content,
@@ -153,13 +167,15 @@ export default function ConnectScreen() {
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
-        <Image
-          source={require("@/assets/images/church-logo.png")}
-          style={styles.bannerLogo}
-          resizeMode="contain"
-          tintColor="rgba(255,255,255,0.9)"
-        />
-        <Text style={styles.bannerTitle}>Detroit Mar Thoma Church</Text>
+        <View style={styles.bannerLogoRow}>
+          <Image
+            source={require("@/assets/images/church-logo.png")}
+            style={styles.bannerLogo}
+            resizeMode="contain"
+            tintColor="rgba(255,255,255,0.9)"
+          />
+          <Text style={styles.bannerTitle} numberOfLines={2}>{"Detroit\nMar Thoma Church"}</Text>
+        </View>
         <Text style={styles.bannerText}>
           Part of the Mar Thoma Syrian Church of Malabar — a vibrant community
           of faith in the Detroit metropolitan area, dedicated to worship,
@@ -172,7 +188,13 @@ export default function ConnectScreen() {
         {QUICK_LINKS.map((link) => (
           <TouchableOpacity
             key={link.label}
-            onPress={() => router.push(link.route)}
+            onPress={() => {
+              if ("webviewUrl" in link) {
+                router.push({ pathname: "/webview", params: { url: link.webviewUrl, title: link.label } });
+              } else {
+                router.push(link.route);
+              }
+            }}
             activeOpacity={0.8}
             style={[
               styles.quickCard,
@@ -196,58 +218,49 @@ export default function ConnectScreen() {
         <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
           Ministries & Organizations
         </Text>
-        <View style={styles.orgList}>
-          {ORGANIZATIONS.map((org) => (
-            <View
-              key={org.id}
-              style={[
-                styles.orgCard,
-                {
-                  backgroundColor: colors.card,
-                  borderRadius: colors.radius,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.orgIconBox,
-                  { backgroundColor: colors.primary + "18" },
-                ]}
-              >
-                <Ionicons name={org.icon} size={22} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={styles.orgHeader}>
-                  <Text
-                    style={[styles.orgName, { color: colors.foreground }]}
-                  >
-                    {org.name}
-                  </Text>
-                  <View
-                    style={[
-                      styles.agePill,
-                      { backgroundColor: colors.accent + "20" },
-                    ]}
-                  >
-                    <Text style={[styles.ageText, { color: colors.accent }]}>
-                      {org.age}
-                    </Text>
-                  </View>
-                </View>
-                <Text
-                  style={[styles.orgDesc, { color: colors.mutedForeground }]}
-                >
-                  {org.description}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
+        <TouchableOpacity
+          onPress={() => router.push("/organizations")}
+          activeOpacity={0.8}
+          style={[
+            styles.orgCard,
+            {
+              backgroundColor: colors.card,
+              borderRadius: colors.radius,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.orgIconBox,
+              { backgroundColor: colors.primary + "18" },
+            ]}
+          >
+            <Ionicons name="people-outline" size={22} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.orgName, { color: colors.foreground }]}>
+              Organizations
+            </Text>
+            <Text style={[styles.orgDesc, { color: colors.mutedForeground }]}>
+              Choir, Sunday School, Youth Group, and more — 7 active ministries
+            </Text>
+          </View>
+          <Ionicons
+            name="chevron-forward"
+            size={18}
+            color={colors.mutedForeground}
+          />
+        </TouchableOpacity>
       </View>
 
       {/* Location */}
-      <View>
+      <View
+        onLayout={(e) => {
+          findUsSectionY.current = e.nativeEvent.layout.y;
+          if (!findUsLayoutReady) setFindUsLayoutReady(true);
+        }}
+      >
         <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
           Find Us
         </Text>
@@ -458,15 +471,23 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 8,
   },
+  bannerLogoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 4,
+  },
   bannerLogo: {
-    width: 64,
-    height: 64,
-    marginBottom: 8,
+    width: 56,
+    height: 56,
+    marginRight: 12,
+    flexShrink: 0,
   },
   bannerTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontFamily: "Inter_700Bold",
     color: "#FFFFFF",
+    lineHeight: 26,
+    flex: 1,
   },
   bannerText: {
     fontSize: 13,
@@ -500,7 +521,6 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     marginBottom: 12,
   },
-  orgList: { gap: 10 },
   orgCard: {
     flexDirection: "row",
     gap: 14,
@@ -520,24 +540,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     flexShrink: 0,
   },
-  orgHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 4,
-    flexWrap: "wrap",
-  },
   orgName: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  agePill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-  },
-  ageText: {
-    fontSize: 11,
     fontFamily: "Inter_600SemiBold",
   },
   orgDesc: {

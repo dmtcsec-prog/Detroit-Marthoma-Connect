@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "rea
 import { useColors } from "@/hooks/useColors";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";
+import { getApiUrl } from "@/lib/api";
 
 const FALLBACK_VERSES = [
   {
@@ -31,12 +32,6 @@ interface VerseData {
   verse: string;
   reference: string;
   bibleLink: string;
-}
-
-function getApiUrl(): string {
-  const domain = process.env.EXPO_PUBLIC_DOMAIN;
-  if (domain) return `https://${domain}/api`;
-  return "/api";
 }
 
 function getFallback(): VerseData {

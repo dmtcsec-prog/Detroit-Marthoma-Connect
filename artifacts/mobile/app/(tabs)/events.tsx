@@ -13,7 +13,7 @@ import { useColors } from "@/hooks/useColors";
 import { EventCard } from "@/components/EventCard";
 import { useEvents } from "@/hooks/useEvents";
 
-const FILTERS = ["All", "Sunday", "Weekly", "Special"];
+const FILTERS = ["All", "Sunday", "Weekly", "Special", "Youth"];
 
 export default function EventsScreen() {
   const colors = useColors();
@@ -102,6 +102,9 @@ export default function EventsScreen() {
           <Text style={[styles.statusText, { color: colors.mutedForeground }]}>
             Could not load events.
           </Text>
+          <Text style={[styles.errorDetail, { color: colors.mutedForeground }]}>
+            {error}
+          </Text>
           <TouchableOpacity
             onPress={refetch}
             style={[styles.retryBtn, { backgroundColor: colors.primary }]}
@@ -126,6 +129,9 @@ export default function EventsScreen() {
             type={event.type}
             description={event.description}
             link={event.link}
+            allDay={event.allDay}
+            start={event.start}
+            end={event.end}
           />
         ))}
 
@@ -186,6 +192,12 @@ const styles = StyleSheet.create({
   retryText: {
     fontSize: 14,
     fontFamily: "Inter_500Medium",
+  },
+  errorDetail: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
+    paddingHorizontal: 20,
   },
   empty: {
     alignItems: "center",
