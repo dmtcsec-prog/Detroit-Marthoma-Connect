@@ -1,8 +1,9 @@
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import { useColors } from "@/hooks/useColors";
+import { addEventToCalendar } from "@/lib/calendar";
 
 interface EventCardProps {
   title: string;
@@ -12,6 +13,9 @@ interface EventCardProps {
   description?: string;
   type?: "service" | "event" | "meeting";
   link?: string;
+  allDay?: boolean;
+  start?: string;
+  end?: string;
   onPress?: () => void;
 }
 
@@ -29,9 +33,34 @@ export function EventCard({
   description,
   type = "event",
   link,
+  allDay,
+  start,
+  end,
   onPress,
 }: EventCardProps) {
   const colors = useColors();
+  const [savingToCalendar, setSavingToCalendar] = useState(false);
+
+  const handleAddToCalendar = async () => {
+    if (!start || !end) return;
+    try {
+      setSavingToCalendar(true);
+      await addEventToCalendar({
+        title,
+        start,
+        end,
+        allDay,
+        location,
+        description,
+        link,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
+      Alert.alert("Couldn't add to calendar", msg);
+    } finally {
+      setSavingToCalendar(false);
+    }
+  };
 
   return (
     <TouchableOpacity
@@ -95,16 +124,35 @@ export function EventCard({
           </Text>
         )}
 
-        {link && (
-          <TouchableOpacity
-            onPress={() => WebBrowser.openBrowserAsync(link)}
-            activeOpacity={0.8}
-            style={[styles.joinBtn, { backgroundColor: colors.primary }]}
-          >
-            <Ionicons name="videocam-outline" size={13} color="#fff" />
-            <Text style={styles.joinBtnText}>Join Online</Text>
-          </TouchableOpacity>
-        )}
+        <View style={styles.actionRow}>
+          {link && (
+            <TouchableOpacity
+              onPress={() => WebBrowser.openBrowserAsync(link)}
+              activeOpacity={0.8}
+              style={[styles.joinBtn, { backgroundColor: colors.primary }]}
+            >
+              <Ionicons name="videocam-outline" size={13} color="#fff" />
+              <Text style={styles.joinBtnText}>Join Online</Text>
+            </TouchableOpacity>
+          )}
+
+          {start && end && Platform.OS !== "web" && (
+            <TouchableOpacity
+              onPress={handleAddToCalendar}
+              activeOpacity={0.8}
+              disabled={savingToCalendar}
+              style={[
+                styles.calendarBtn,
+                { borderColor: colors.primary, opacity: savingToCalendar ? 0.6 : 1 },
+              ]}
+            >
+              <Ionicons name="calendar-outline" size={13} color={colors.primary} />
+              <Text style={[styles.calendarBtnText, { color: colors.primary }]}>
+                Add to Calendar
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <View
@@ -178,12 +226,17 @@ const styles = StyleSheet.create({
     marginTop: 2,
     lineHeight: 18,
   },
+  actionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 8,
+  },
   joinBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    alignSelf: "flex-start",
-    marginTop: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
@@ -192,6 +245,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_600SemiBold",
     color: "#fff",
+  },
+  calendarBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  calendarBtnText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
   },
   typeIndicator: {
     width: 32,

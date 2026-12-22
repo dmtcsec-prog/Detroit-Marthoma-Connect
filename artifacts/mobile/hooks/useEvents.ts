@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { getApiUrl } from "@/lib/api";
 
 export interface AppEvent {
   id: string;
@@ -10,14 +11,9 @@ export interface AppEvent {
   type?: "service" | "event" | "meeting";
   category?: string;
   link?: string;
-}
-
-function getApiUrl(): string {
-  const domain = process.env.EXPO_PUBLIC_DOMAIN;
-  if (domain) {
-    return `https://${domain}/api`;
-  }
-  return "/api";
+  allDay?: boolean;
+  start?: string;
+  end?: string;
 }
 
 export function useEvents() {
@@ -28,8 +24,8 @@ export function useEvents() {
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     setError(null);
+    const url = `${getApiUrl()}/events`;
     try {
-      const url = `${getApiUrl()}/events`;
       const res = await fetch(url);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -38,7 +34,8 @@ export function useEvents() {
       const data = (await res.json()) as { events: AppEvent[] };
       setEvents(data.events);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load events");
+      const msg = err instanceof Error ? err.message : "Failed to load events";
+      setError(`${msg}\n(${url})`);
     } finally {
       setLoading(false);
     }

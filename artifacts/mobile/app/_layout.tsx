@@ -24,6 +24,9 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: "Back" }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="organizations" options={{ headerShown: false }} />
+      <Stack.Screen name="memory-verses" options={{ headerShown: false }} />
+      <Stack.Screen name="lent-liturgy" options={{ headerShown: false }} />
     </Stack>
   );
 }

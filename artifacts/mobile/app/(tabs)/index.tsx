@@ -14,6 +14,8 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
+import * as Linking from "expo-linking";
+
 import { useColors } from "@/hooks/useColors";
 import { DailyVerseCard } from "@/components/DailyVerseCard";
 import { ServiceTimesCard } from "@/components/ServiceTimesCard";
@@ -46,7 +48,7 @@ export default function HomeScreen() {
     >
       {/* Hero Header */}
       <View
-        style={[styles.hero, { paddingTop: topPad + 16 }]}
+        style={styles.hero}
       >
         <LinearGradient
           colors={["#8B1A1A", "#5A0E0E"]}
@@ -61,13 +63,15 @@ export default function HomeScreen() {
         />
         <View style={styles.heroOverlay} />
         <View style={styles.heroContent}>
-          <Image
-            source={require("@/assets/images/church-logo.png")}
-            style={styles.heroLogo}
-            resizeMode="contain"
-            tintColor="#FFFFFF"
-          />
-          <Text style={styles.heroTitle}>Detroit Mar Thoma Church</Text>
+          <View style={styles.heroLogoRow}>
+            <Image
+              source={require("@/assets/images/church-logo.png")}
+              style={styles.heroLogo}
+              resizeMode="contain"
+              tintColor="#FFFFFF"
+            />
+            <Text style={styles.heroTitle} numberOfLines={2}>{"Detroit\nMar Thoma Church"}</Text>
+          </View>
           <Text style={styles.heroTagline}>
             A Community of Faith, Hope & Love
           </Text>
@@ -91,11 +95,19 @@ export default function HomeScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.quickBtn, { backgroundColor: "rgba(255,255,255,0.2)" }]}
-              onPress={() => router.push("/(tabs)/gallery")}
+              onPress={() => void Linking.openURL("https://youtube.com/@detroitmarthomachurch?feature=shared")}
               activeOpacity={0.8}
             >
-              <Ionicons name="images-outline" size={18} color="#fff" />
-              <Text style={styles.quickBtnText}>Gallery</Text>
+              <Ionicons name="play-circle-outline" size={18} color="#fff" />
+              <Text style={styles.quickBtnText}>Live</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.quickBtn, { backgroundColor: "rgba(255,255,255,0.2)" }]}
+              onPress={() => void Linking.openURL("https://us02web.zoom.us/j/81166791004?pwd=NU40ZGZmL2hSa29BSEhKMGZ4MTRqQT09")}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="videocam-outline" size={18} color="#fff" />
+              <Text style={styles.quickBtnText}>Zoom</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -133,6 +145,9 @@ export default function HomeScreen() {
             type={event.type}
             description={event.description}
             link={event.link}
+            allDay={event.allDay}
+            start={event.start}
+            end={event.end}
           />
         ))}
       </View>
@@ -141,7 +156,7 @@ export default function HomeScreen() {
       <View style={[styles.section, { paddingHorizontal: 20 }]}>
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => router.push("/(tabs)/connect")}
+          onPress={() => router.push({ pathname: "/(tabs)/connect", params: { scrollTo: "findUs" } })}
           style={[
             styles.addressBanner,
             {
@@ -171,6 +186,49 @@ export default function HomeScreen() {
           />
         </TouchableOpacity>
       </View>
+
+      {/* Announcements Banner */}
+      <View style={[styles.section, { paddingHorizontal: 20 }]}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() =>
+            router.push({
+              pathname: "/webview",
+              params: {
+                url: "https://detroitmarthoma.org/home/#e-n-accordion-item-1806",
+                title: "Announcements",
+              },
+            })
+          }
+          style={[
+            styles.addressBanner,
+            {
+              backgroundColor: colors.secondary,
+              borderRadius: colors.radius,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <Ionicons name="megaphone" size={22} color={colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text
+              style={[styles.addressTitle, { color: colors.foreground }]}
+            >
+              Announcements
+            </Text>
+            <Text
+              style={[styles.addressText, { color: colors.mutedForeground }]}
+            >
+              Read the latest weekly announcements
+            </Text>
+          </View>
+          <Ionicons
+            name="chevron-forward"
+            size={18}
+            color={colors.mutedForeground}
+          />
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }
@@ -183,7 +241,7 @@ const styles = StyleSheet.create({
     gap: 0,
   },
   hero: {
-    height: 320,
+    height: 240,
     overflow: "hidden",
     position: "relative",
     marginBottom: 24,
@@ -202,17 +260,23 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 24,
   },
-  heroLogo: {
-    width: 72,
-    height: 72,
+  heroLogoRow: {
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 10,
   },
+  heroLogo: {
+    width: 64,
+    height: 64,
+    marginRight: 12,
+    flexShrink: 0,
+  },
   heroTitle: {
-    fontSize: 26,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
     color: "#FFFFFF",
-    lineHeight: 32,
-    marginBottom: 6,
+    lineHeight: 28,
+    flex: 1,
   },
   heroTagline: {
     fontSize: 13,
@@ -222,6 +286,7 @@ const styles = StyleSheet.create({
   },
   quickActions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   quickBtn: {
